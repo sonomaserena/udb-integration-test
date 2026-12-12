@@ -21,3 +21,5 @@ jobs:
       mode: sync
       sync_strategy: direct
       config_sha256: ce7a39cfcc7abe0b8a8cc3f737159f8a8bfd0d2718a832e370ce347aa19d5dc4
+
+# RC3 qualification: fresh no-op trigger; pins unchanged.
