@@ -22,25 +22,17 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       contents: read
-    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@702dab463888cb36a011fdfdbf951f77af326e7a
+    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@642005734e703f1e908ff1a64c900cd8b6069b59
     with:
       mode: check
       sync_strategy: artifact_only
-      config_sha256: e6672d6c56b0b7e929e1a7c7bdf7c39d890461db0cb687abbc1bced9b66e4226
+      config_sha256: ce7a39cfcc7abe0b8a8cc3f737159f8a8bfd0d2718a832e370ce347aa19d5dc4
   sync:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     permissions:
       contents: write
-    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@702dab463888cb36a011fdfdbf951f77af326e7a
+    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@642005734e703f1e908ff1a64c900cd8b6069b59
     with:
       mode: sync
       sync_strategy: direct
-      config_sha256: e6672d6c56b0b7e929e1a7c7bdf7c39d890461db0cb687abbc1bced9b66e4226
-  publish:
-    needs: sync
-    if: needs.sync.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    permissions:
-      contents: read
-    uses: sonomaserena/universal-document-bridge/.github/workflows/publish.yml@702dab463888cb36a011fdfdbf951f77af326e7a
-    with:
-      config_sha256: e6672d6c56b0b7e929e1a7c7bdf7c39d890461db0cb687abbc1bced9b66e4226
+      config_sha256: ce7a39cfcc7abe0b8a8cc3f737159f8a8bfd0d2718a832e370ce347aa19d5dc4
