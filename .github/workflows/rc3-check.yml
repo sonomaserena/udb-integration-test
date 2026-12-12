@@ -1,0 +1,27 @@
+name: Verify restored ownership with rc.3
+on:
+  push:
+    branches: [qualification/rc3-readonly]
+permissions:
+  contents: read
+jobs:
+  verify:
+    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@ce5409066c06cd66bcaa88fba0e9eaa9e305f200
+    with:
+      mode: check
+      sync_strategy: artifact_only
+      config_sha256: e6672d6c56b0b7e929e1a7c7bdf7c39d890461db0cb687abbc1bced9b66e4226
+  assert:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - env:
+          RESULT: ${{ needs.verify.outputs.result }}
+          REVISION: ${{ needs.verify.outputs.source_sha }}
+          UPLOAD: ${{ needs.verify.outputs.report_artifact }}
+        run: |
+          test "$REVISION" = "$GITHUB_SHA"
+          test "$RESULT" = changed
+          test -z "$UPLOAD"
