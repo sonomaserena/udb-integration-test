@@ -1,0 +1,9 @@
+name: A19 inert visibility probe
+on: workflow_call
+permissions: {}
+jobs:
+  inert:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: echo 'Workflow resolved'

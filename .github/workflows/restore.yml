@@ -1,0 +1,48 @@
+name: A27 restore audited synthetic pair
+on:
+  push:
+    branches: [qualification/driver]
+permissions: {}
+jobs:
+  control:
+    uses: ./.github/workflows/access-probe.yml
+  restore:
+    if: github.repository == 'sonomaserena/udb-integration-test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I - <<'PY'
+          import base64, hashlib, json, subprocess
+          repo = 'sonomaserena/udb-integration-test'
+          good = '7c71ea71a79669f84467e3b5e35221c02c751bfb'
+          reverted = '66be7ba4be6c588dbd37aa63d53b38905a82d17f'
+          branch = 'qualification/a27-restore'
+          def get(path):
+              return json.loads(subprocess.check_output(['gh','api','repos/'+repo+'/'+path]))
+          commit = get('commits/'+good)
+          sha = '9eb005e75766c7aa4ce7a058923628973a4ee5c837e518363630d383001b41e2'
+          assert commit['author']['login']=='github-actions[bot]' and commit['commit']['verification']['verified']
+          assert commit['commit']['message'].endswith('UDB-Manifest: '+sha)
+          undo = get('commits/'+reverted)
+          assert [p['sha'] for p in undo['parents']]==[good]
+          assert undo['commit']['tree']['sha']=='8c831db5d94a21709f775409ac1d9b2ccd4c3a9e'
+          files = {'.udb/manifest.json':sha, 'docs/published/recovery.md':'6d2e449957bcd77d464994c78035a4b569fffd7191a8e239e961b044025c008f'}
+          assert {f['filename'] for f in undo['files']}==set(files)
+          additions = []
+          for path,h in files.items():
+              raw = base64.b64decode(get('contents/'+path+'?ref='+good)['content'])
+              assert hashlib.sha256(raw).hexdigest()==h
+              additions.append(dict(path=path,contents=base64.b64encode(raw).decode()))
+          payload = dict(branch=dict(repositoryNameWithOwner=repo,branchName=branch), expectedHeadOid=reverted,
+              fileChanges=dict(additions=additions),message=dict(headline='Restore verified synthetic pair from '+good, body='UDB-Manifest: '+sha))
+          query = 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input:$input) { commit { oid tree { oid } } } }'
+          response = json.loads(subprocess.check_output(['gh','api','graphql','--input','-'],input=json.dumps(dict(query=query,variables=dict(input=payload))).encode()))
+          result = response['data']['createCommitOnBranch']['commit']
+          assert result['tree']['oid']==commit['commit']['tree']['sha']
+          print(result)
+          PY
