@@ -16,10 +16,10 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     permissions:
       contents: write
-    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@ce5409066c06cd66bcaa88fba0e9eaa9e305f200
+    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@2ee0a9ba1f7792a44cf346b0c849933c274b14da
     with:
       mode: sync
       sync_strategy: direct
       config_sha256: ce7a39cfcc7abe0b8a8cc3f737159f8a8bfd0d2718a832e370ce347aa19d5dc4
 
-# RC3 qualification: fresh no-op trigger; pins unchanged.
+# 0.1.0 stable qualification.
