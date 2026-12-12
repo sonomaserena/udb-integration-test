@@ -41,6 +41,6 @@ jobs:
     if: needs.sync.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     permissions:
       contents: read
-    uses: ./.github/workflows/udb-publish-fault.yml
+    uses: sonomaserena/universal-document-bridge/.github/workflows/publish.yml@702dab463888cb36a011fdfdbf951f77af326e7a
     with:
       config_sha256: e6672d6c56b0b7e929e1a7c7bdf7c39d890461db0cb687abbc1bced9b66e4226
