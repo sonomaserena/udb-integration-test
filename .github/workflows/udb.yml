@@ -36,9 +36,26 @@ jobs:
       mode: sync
       sync_strategy: direct
       config_sha256: e6672d6c56b0b7e929e1a7c7bdf7c39d890461db0cb687abbc1bced9b66e4226
-  publish:
+  # Disposable A22 fault injection only: reserve the exact optional artifact name.
+  reserve_test_artifact:
     needs: sync
-    if: needs.sync.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: needs.sync.result == 'success' && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - run: printf 'Synthetic A22 name collision, not a publishing output.\\n' > "$RUNNER_TEMP/a22-collision.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: udb-publishing-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/a22-collision.txt
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+  publish:
+    needs: [sync, reserve_test_artifact]
+    if: needs.sync.result == 'success' && needs.reserve_test_artifact.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     permissions:
       contents: read
     uses: sonomaserena/universal-document-bridge/.github/workflows/publish.yml@702dab463888cb36a011fdfdbf951f77af326e7a
